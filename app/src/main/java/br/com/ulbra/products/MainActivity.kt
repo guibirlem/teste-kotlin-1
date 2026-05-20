@@ -1,62 +1,57 @@
 package br.com.ulbra.products
 
-import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
-import androidx.activity.enableEdgeToEdge
+import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import br.com.ulbra.products.model.Product
-import br.com.ulbra.products.ui.ProductAdapter
-import br.com.ulbra.products.ui.viewmodel.ProductViewModel
+import br.com.ulbra.products.model.Jogo
+import br.com.ulbra.products.ui.JogoAdapter
+import br.com.ulbra.products.ui.viewmodel.JogoViewModel
 
 class MainActivity : AppCompatActivity() {
 
-    private val viewModel: ProductViewModel by viewModels()
-    private lateinit var adapter: ProductAdapter
+    private val viewModel: JogoViewModel by viewModels()
+    private lateinit var adapter: JogoAdapter
 
-    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        adapter = ProductAdapter { product ->
-            viewModel.deleteProduct(product)
+        adapter = JogoAdapter { jogo ->
+            viewModel.delete(jogo)
         }
 
-        val btn = findViewById<Button>(R.id.buttonAddProduct)
-        val editPrice = findViewById<EditText>(R.id.editProductPrice)
-        val editName = findViewById<EditText>(R.id.editProductName)
+        val etNome = findViewById<EditText>(R.id.etNome)
+        val etPlataforma = findViewById<EditText>(R.id.etPlataforma)
+        val etGenero = findViewById<EditText>(R.id.etGenero)
+        val etDescricao = findViewById<EditText>(R.id.etDescricao)
+        val btnAdicionar = findViewById<Button>(R.id.btnAdicionar)
+        val rvJogos = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvJogos)
 
-        btn.setOnClickListener {
+        rvJogos.adapter = adapter
 
-            val price = editPrice.text.toString().toDouble()
-            val name = editName.text.toString()
+        btnAdicionar.setOnClickListener {
+            val nome = etNome.text.toString()
+            val plataforma = etPlataforma.text.toString()
+            val genero = etGenero.text.toString()
+            val descricao = etDescricao.text.toString()
 
-            viewModel.insertProduct(
-                price = price,
-                name = name
-            )
+            if (nome.isNotEmpty() && plataforma.isNotEmpty()) {
+                val jogo = Jogo(nome = nome, plataforma = plataforma, genero = genero, descricao = descricao)
+                viewModel.insert(jogo)
+                etNome.text.clear()
+                etPlataforma.text.clear()
+                etGenero.text.clear()
+                etDescricao.text.clear()
+            } else {
+                Toast.makeText(this, "Preencha os campos obrigatórios", Toast.LENGTH_SHORT).show()
+            }
         }
 
-        setupRecyclerView()
-        initViewModel()
-    }
-
-    private fun setupRecyclerView() {
-        val recycler = findViewById<RecyclerView>(R.id.recycler)
-
-        recycler.adapter = adapter
-    }
-
-    private fun initViewModel() {
-        viewModel.products.observe(this) { products ->
-            adapter.submitList(products)
+        viewModel.allJogos.observe(this) { jogos ->
+            adapter.submitList(jogos)
         }
     }
 }
